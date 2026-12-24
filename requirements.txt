@@ -8,3 +8,4 @@ paho-mqtt==2.2.0
 
 # Testing
 pytest==9.2.0
+requests
