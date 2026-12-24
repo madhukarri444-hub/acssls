@@ -1,0 +1,10 @@
+# ACSSLS Phase 1 - pinned to the versions used for development and testing
+streamlit==1.69.0
+pandas==3.1.2
+numpy==2.5.5
+plotly==7.3.0
+reportlab==5.2.0
+paho-mqtt==2.2.0
+
+# Testing
+pytest==9.2.0

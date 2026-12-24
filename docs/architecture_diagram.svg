@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" width="1240" height="660" role="img" aria-labelledby="title desc">
+  <title id="title">ACSSLS Phase 1 system architecture</title>
+  <desc id="desc">Data path: three sensors (TOF400F, HC-SR04, MPU6050) to ESP32 to Wi-Fi/MQTT broker to Raspberry Pi 4 Python backend and SQLite, then to the Streamlit survey console and PDF/CSV reports.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34d399"/>
+    </marker>
+    <linearGradient id="bgGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#0e1729"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="660" fill="url(#bgGlow)"/>
+
+  <text x="30" y="40" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#e6edf7">ACSSLS Phase 1 &#8212; System Architecture</text>
+  <text x="30" y="64" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#93a7c0">Automated Cable Sag &amp; Span-Level Surveying System &#183; Sensors &#8594; ESP32 &#8594; Wi-Fi &#8594; MQTT &#8594; Raspberry Pi 4 &#8594; Python backend &#8594; SQLite &#8594; Streamlit &#8594; PDF / CSV</text>
+
+  <!-- Panel A: Sensors -->
+  <rect x="30" y="90" width="210" height="250" rx="14" fill="#111c2e" stroke="#1f3b5c" stroke-width="1.5"/>
+  <text x="46" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#38bdf8">SENSORS (rover) &#183; 3 only</text>
+  <rect x="44" y="130" width="182" height="52" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="56" y="151" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf7">TOF400F</text>
+  <text x="56" y="169" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#93a7c0">downward &#183; optical &#183; mm</text>
+  <rect x="44" y="190" width="182" height="52" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="56" y="211" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf7">HC-SR04</text>
+  <text x="56" y="229" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#93a7c0">downward &#183; ultrasonic &#183; echo &#181;s / cm</text>
+  <rect x="44" y="250" width="182" height="52" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="56" y="271" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#e6edf7">MPU6050</text>
+  <text x="56" y="289" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#93a7c0">chassis &#183; accel g / gyro &#176;/s</text>
+  <text x="46" y="326" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">No GPS, encoder or temperature sensor</text>
+
+  <!-- Panel B: ESP32 -->
+  <rect x="280" y="90" width="220" height="250" rx="14" fill="#111c2e" stroke="#1f3b5c" stroke-width="1.5"/>
+  <text x="296" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#a78bfa">ESP32 (rover controller)</text>
+  <text x="296" y="144" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#cbd5e1">&#8226; Reads the 3 sensors only</text>
+  <text x="296" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#cbd5e1">&#8226; Adds sequence_no + timestamp_ms</text>
+  <text x="296" y="196" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#cbd5e1">&#8226; Validates readings, marks status</text>
+  <text x="296" y="222" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#cbd5e1">&#8226; Packs JSON, schema_version = 1</text>
+  <text x="296" y="248" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#cbd5e1">&#8226; Publishes QoS 1 to telemetry topic</text>
+  <text x="296" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#cbd5e1">&#8226; Heartbeat / LWT on status topic</text>
+  <text x="296" y="300" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#cbd5e1">&#8226; Subscribes to survey commands</text>
+  <text x="296" y="324" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">Rover safety controls stay on the rover;</text>
+  <text x="296" y="337" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">the app never replaces them.</text>
+
+  <!-- Panel C: MQTT -->
+  <rect x="540" y="90" width="250" height="250" rx="14" fill="#111c2e" stroke="#1f3b5c" stroke-width="1.5"/>
+  <text x="556" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f59e0b">Wi-Fi &#8594; MQTT (Mosquitto)</text>
+  <rect x="554" y="130" width="222" height="46" rx="8" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="564" y="149" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#fbbf24">acssls/v1/rover/telemetry</text>
+  <text x="564" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#93a7c0">ESP32 &#8594; Pi &#183; JSON packets</text>
+  <rect x="554" y="184" width="222" height="46" rx="8" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="564" y="203" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#fbbf24">acssls/v1/rover/status</text>
+  <text x="564" y="220" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#93a7c0">heartbeat / online state</text>
+  <rect x="554" y="238" width="222" height="46" rx="8" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="564" y="257" font-family="Consolas, monospace" font-size="11" font-weight="700" fill="#fbbf24">acssls/v1/survey/commands</text>
+  <text x="564" y="274" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#93a7c0">operator / Pi &#8594; ESP32 &#183; advisory</text>
+  <text x="556" y="312" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">Local LAN only; internet not required.</text>
+  <text x="556" y="327" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">Malformed JSON is rejected and logged.</text>
+
+  <!-- Panel D: Raspberry Pi -->
+  <rect x="830" y="90" width="380" height="290" rx="14" fill="#111c2e" stroke="#1f3b5c" stroke-width="1.5"/>
+  <text x="846" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#34d399">RASPBERRY PI 4 &#183; PYTHON BACKEND &amp; SQLITE</text>
+  <rect x="846" y="128" width="348" height="44" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="858" y="147" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e6edf7">Ingest service</text>
+  <text x="858" y="163" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#93a7c0">schema validation &#183; reject malformed &#183; duplicate / gap detection</text>
+  <rect x="846" y="180" width="348" height="44" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="858" y="199" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e6edf7">Processing pipeline</text>
+  <text x="858" y="215" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#93a7c0">calibration &#8594; tilt correction &#8594; complementary filter &#8594; quality flags</text>
+  <rect x="846" y="232" width="348" height="44" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="858" y="251" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e6edf7">SQLite database (WAL, local file)</text>
+  <text x="858" y="267" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#93a7c0">raw_sensor_readings (verbatim) &#183; processed_readings (calibration_id)</text>
+  <rect x="846" y="284" width="348" height="44" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="858" y="303" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e6edf7">Supporting tables</text>
+  <text x="858" y="319" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#93a7c0">surveys &#183; calibration_records &#183; station_marks &#183; system_events</text>
+  <text x="846" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">Headless bridge: python -m acssls.mqtt_bridge &#183; raw data is never modified</text>
+  <text x="846" y="367" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">Reprocessing replays preserved raw packets with a chosen calibration.</text>
+
+  <!-- Arrows top row -->
+  <line x1="240" y1="215" x2="276" y2="215" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="500" y1="215" x2="536" y2="215" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="790" y1="215" x2="826" y2="215" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Arrows to second row -->
+  <path d="M 900 380 C 900 402, 310 388, 310 407" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#arrowGreen)"/>
+  <text x="470" y="401" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f93ab">SQLite reads &#183; reprocessing &#183; station marks</text>
+  <path d="M 1120 380 C 1120 402, 755 388, 755 407" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#arrowGreen)"/>
+  <text x="905" y="401" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#7f93ab">report queries</text>
+
+  <!-- Panel E: Streamlit -->
+  <rect x="30" y="410" width="560" height="230" rx="14" fill="#111c2e" stroke="#1f3b5c" stroke-width="1.5"/>
+  <text x="48" y="437" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#38bdf8">STREAMLIT SURVEY CONSOLE &#183; 9 PAGES (browser on local network)</text>
+  <text x="48" y="462" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">1   Home Dashboard</text>
+  <text x="48" y="486" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">2   Live Sensor Monitoring</text>
+  <text x="48" y="510" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">3   Distance Sensor Analysis</text>
+  <text x="48" y="534" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">4   IMU Monitoring</text>
+  <text x="48" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">5   Ground-Clearance Analysis</text>
+  <text x="312" y="462" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">6   Calibration</text>
+  <text x="312" y="486" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">7   Data Analysis</text>
+  <text x="312" y="510" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">8   Survey Management</text>
+  <text x="312" y="534" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#cbd5e1">9   Reports</text>
+  <text x="312" y="558" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">&#183; SIMULATED badges everywhere</text>
+  <text x="312" y="573" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">&#183; time or manual-station x-axis</text>
+  <text x="48" y="604" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#7f93ab">Interactive Plotly charts &#183; auto-refresh live fragment &#183; calibration calculators &#183; role: analysis &amp; reporting only</text>
+
+  <!-- Panel F: Reports -->
+  <rect x="620" y="410" width="270" height="230" rx="14" fill="#111c2e" stroke="#1f3b5c" stroke-width="1.5"/>
+  <text x="636" y="437" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#f472b6">REPORTS &amp; EXPORTS</text>
+  <rect x="634" y="450" width="242" height="46" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="646" y="469" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e6edf7">PDF survey report</text>
+  <text x="646" y="485" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#93a7c0">A4 &#183; SIMULATED banner &#183; equations &#183; vector charts</text>
+  <rect x="634" y="504" width="242" height="46" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="646" y="523" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e6edf7">CSV exports</text>
+  <text x="646" y="539" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#93a7c0">raw telemetry &#183; processed data &#183; system events</text>
+  <rect x="634" y="558" width="242" height="46" rx="9" fill="#0e1a2d" stroke="#1f3b5c"/>
+  <text x="646" y="577" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#e6edf7">Sample telemetry stream</text>
+  <text x="646" y="593" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#93a7c0">telemetry_sample.jsonl &#183; verbatim MQTT payloads</text>
+  <text x="636" y="622" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" fill="#7f93ab">Generated locally (ReportLab) &#183; no cloud services</text>
+
+  <!-- Panel G: Limits -->
+  <rect x="920" y="410" width="290" height="230" rx="14" fill="#111c2e" stroke="#1f3b5c" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="936" y="437" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#94a3b8">PHASE 1 LIMITS &amp; ASSUMPTIONS</text>
+  <text x="936" y="462" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b6c6d9">&#8226; No encoder, GPS or wheel odometry</text>
+  <text x="936" y="484" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b6c6d9">&#8226; Stations = tape-measured operator marks</text>
+  <text x="936" y="506" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b6c6d9">&#8226; Relative ground clearance &amp; profiles only</text>
+  <text x="936" y="528" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b6c6d9">&#8226; No absolute position, elevation or cable sag</text>
+  <text x="936" y="550" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b6c6d9">&#8226; Reference air temperature is an assumption</text>
+  <text x="936" y="572" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b6c6d9">&#8226; Raw data kept; invalid values flagged, not replaced</text>
+  <text x="936" y="594" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b6c6d9">&#8226; Synthetic data always labelled SIMULATED</text>
+  <text x="936" y="616" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#b6c6d9">&#8226; App never replaces rover safety controls</text>
+
+  <!-- Arrow E -> F -->
+  <line x1="590" y1="525" x2="616" y2="525" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+</svg>
