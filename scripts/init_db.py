@@ -1,4 +1,4 @@
-"""Initialize the ACSSLS SQLite database (schema + default calibration).
+﻿"""Initialize the ACSSLS SQLite database (schema + default calibration).
 
 Usage:
     python scripts/init_db.py [--db PATH]
